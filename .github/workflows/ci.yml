@@ -1,0 +1,182 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # requirements.txt is pinned against 3.12 (see the note at the top of that file).
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # The unit suite. It is hermetic: every test builds its inputs from inline
+  # strings and embeds them with FakeEmbedder (src/insight_rag/embedding/fake.py),
+  # so it needs no corpus, no built index, no HuggingFace download and no API
+  # key. sentence_transformers is imported lazily inside SentenceTransformerEmbedder
+  # and anthropic lazily inside the answerer, so neither is reachable from a test.
+  #
+  # That makes it legitimate to install without torch (~500 MB) here. It is NOT
+  # a licence to run fewer tests: this job runs the whole suite, and the two
+  # guard steps below fail the build if either assumption stops holding.
+  # ---------------------------------------------------------------------------
+  test:
+    name: lint + unit suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+
+      - name: Derive the torch-free requirement set
+        # Pins stay single-sourced in requirements.txt; this only drops the
+        # embedding-model stack, which no test can reach. `-e .` is dropped too
+        # because installing it here would resolve sentence-transformers (and
+        # therefore torch) straight back in via pyproject.toml.
+        run: |
+          grep -vE '^(sentence-transformers|torch|transformers|tokenizers|huggingface-hub|scikit-learn|scipy)==|^-e \.$' \
+            requirements.txt > "$RUNNER_TEMP/requirements-ci.txt"
+          echo "--- installing ---"
+          grep -vE '^[[:space:]]*(#.*)?$' "$RUNNER_TEMP/requirements-ci.txt"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r "$RUNNER_TEMP/requirements-ci.txt"
+          python -m pip install -e . --no-deps
+
+      - name: Guard - the suite really is hermetic
+        run: |
+          python - <<'PY'
+          import importlib.util, os, pathlib, sys
+
+          failures = []
+
+          # If any of these ever become importable here, the "no torch in CI"
+          # claim has quietly stopped being true and this file needs revisiting.
+          for mod in ("torch", "sentence_transformers", "transformers"):
+              if importlib.util.find_spec(mod) is not None:
+                  failures.append(f"{mod} is installed - the torch-free filter no longer holds")
+
+          # data/raw/ is gitignored, so a real CI checkout never has it. Assert
+          # that, so a test can never start depending on the corpus unnoticed.
+          if pathlib.Path("data/raw").exists():
+              failures.append("data/raw/ exists in a fresh checkout - it must stay gitignored")
+
+          if os.environ.get("ANTHROPIC_API_KEY"):
+              failures.append("ANTHROPIC_API_KEY is set - the suite must not need a key")
+
+          for f in failures:
+              print(f"FAIL: {f}", file=sys.stderr)
+          sys.exit(1 if failures else 0)
+          PY
+
+      - name: Guard - no test is silently deselected
+        # pyproject.toml carries `-m 'not integration'` in addopts. Today nothing
+        # is marked integration, so it filters nothing out. If someone adds a
+        # marked test later, this diff fails loudly instead of CI quietly
+        # dropping tests and still reporting green.
+        run: |
+          python -m pytest --collect-only -q -p no:warnings       > "$RUNNER_TEMP/collected-default.txt"
+          python -m pytest --collect-only -q -p no:warnings -m "" > "$RUNNER_TEMP/collected-all.txt"
+          diff -u "$RUNNER_TEMP/collected-default.txt" "$RUNNER_TEMP/collected-all.txt" \
+            || { echo "::error::addopts is deselecting tests; CI must run the full suite"; exit 1; }
+          cat "$RUNNER_TEMP/collected-default.txt"
+
+      - name: ruff
+        run: ruff check src tests scripts
+
+      - name: pytest
+        run: pytest
+
+  # ---------------------------------------------------------------------------
+  # Installs exactly what the README tells a new user to install, then checks the
+  # console script resolves. This is the regression guard for "a fresh clone
+  # could not run any command": requirements.txt must keep its `-e .` line, and
+  # the `insight-rag` entrypoint in pyproject.toml must keep working.
+  #
+  # This one does pay for torch, because it is verifying the real install. The
+  # CPU-only wheel index keeps it to a few hundred MB instead of the ~2.5 GB
+  # CUDA build that PyPI serves on Linux.
+  # ---------------------------------------------------------------------------
+  package:
+    name: install + CLI entrypoint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          # setup-python derives its cache key from these paths, so listing the
+          # same two files as the `test` job would make both jobs share one
+          # entry - and since the lean job runs faster it would win the write,
+          # leaving the 192 MB torch wheel uncached forever. The extra path
+          # gives this job its own key. It is not otherwise a dependency file.
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+            .github/workflows/ci.yml
+
+      - name: Pre-install the CPU-only torch build
+        # Version comes from requirements.txt so there is only one pin. The
+        # explicit +cpu local version means only the pytorch CPU index can
+        # satisfy it, so this cannot silently fall back to the CUDA wheel.
+        run: |
+          python -m pip install --upgrade pip
+          TORCH_PIN="$(grep -E '^torch==' requirements.txt | cut -d '=' -f 3)"
+          echo "torch pin from requirements.txt: ${TORCH_PIN}"
+          python -m pip install "torch==${TORCH_PIN}+cpu" \
+            --index-url https://download.pytorch.org/whl/cpu \
+            --extra-index-url https://pypi.org/simple
+
+      - name: Install the documented way
+        # requirements.txt ends with `-e .`, so this is the full README path.
+        run: python -m pip install -r requirements.txt
+
+      - name: pip install -e . resolves from pyproject.toml too
+        run: python -m pip install -e .
+
+      - name: Guard - torch is the CPU build and dependencies are consistent
+        run: |
+          python -c "import torch, sys; v = torch.__version__; print('torch', v); sys.exit(0 if v.endswith('+cpu') else 1)"
+          # Importing sentence_transformers does not download a model - that
+          # happens when SentenceTransformer(...) is constructed, which CI never
+          # does. This only proves the embedding stack is importable.
+          python -c "import sentence_transformers as st; print('sentence_transformers', st.__version__)"
+          python -m pip check
+
+      - name: CLI entrypoint resolves
+        run: |
+          which insight-rag
+          insight-rag --help
+          insight-rag search --help
+
+      - name: insight-rag doctor runs on a corpus-less checkout
+        # doctor is the one command meant to work before `fetch_corpus` and
+        # `ingest`: it reports the missing corpus and index and still exits 0.
+        # It prints a `dep <name> MISSING` line instead of failing when an
+        # import is broken, so grep for that rather than trusting the exit code.
+        run: |
+          insight-rag doctor > "$RUNNER_TEMP/doctor.txt"
+          cat "$RUNNER_TEMP/doctor.txt"
+          if grep -qE '^dep .*MISSING' "$RUNNER_TEMP/doctor.txt"; then
+            echo "::error::insight-rag doctor reports a missing dependency"
+            exit 1
+          fi

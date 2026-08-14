@@ -1,5 +1,7 @@
 # insight-rag
 
+[![CI](https://github.com/chaitanya2404/insight-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/chaitanya2404/insight-rag/actions/workflows/ci.yml)
+
 Retrieval-augmented question answering over **real SEC 10-K filings**, built to be
 measured rather than demoed.
 
