@@ -1,0 +1,30 @@
+# Corpus: fetched by scripts/fetch_corpus.py, never committed (~74 MB of SEC HTML)
+data/raw/
+data/corpus/
+
+# Index artifacts: rebuilt by `insight-rag ingest`
+.cache/
+
+# Secrets. `.env` and `.env.local` are literal names to git, not prefixes, so
+# `.env.production` / `.env.prod` / `.envrc` used to be committable.
+.env*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

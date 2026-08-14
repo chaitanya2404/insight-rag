@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "built_against_index": {
+    "corpus_fingerprint": "7c80f7b18ed706d8",
+    "num_chunks": 5780,
+    "num_docs": 19,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+  },
+  "provenance": "Hand-written by a human reading real chunks from the built index. No LLM was used to generate questions or labels. Relevance is a SET: every chunk that independently answers the question is labelled relevant, enumerated by the recorded regex within the recorded scope.",
+  "counts": {
+    "total": 22,
+    "answerable": 18,
+    "unanswerable": 4,
+    "mean_relevant_per_answerable": 5.0
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Which supplier arrangement does Apple flag as a hazard when a part is made by exactly one vendor?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "AAPL-2022::0006",
+        "AAPL-2022::0034",
+        "AAPL-2023::0007",
+        "AAPL-2023::0032",
+        "AAPL-2024::0007",
+        "AAPL-2024::0032",
+        "AAPL-2025::0007",
+        "AAPL-2025::0008",
+        "AAPL-2025::0033"
+      ],
+      "reference_answer": "Apple warns that its new products often use custom components available from only one source, leaving it exposed to supply shortages and price increases.",
+      "scope": {
+        "ticker": "AAPL",
+        "items": [
+          "1",
+          "1A"
+        ]
+      },
+      "relevance_pattern": "only one source"
+    },
+    {
+      "id": "q02",
+      "question": "What did Apple report as its worldwide sales total for fiscal 2022?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "AAPL-2022::0091",
+        "AAPL-2022::0094",
+        "AAPL-2022::0115",
+        "AAPL-2022::0142",
+        "AAPL-2022::0189"
+      ],
+      "reference_answer": "Total net sales of $394,328 million for fiscal 2022.",
+      "scope": {
+        "ticker": "AAPL",
+        "years": [
+          2022
+        ]
+      },
+      "relevance_pattern": "394,328"
+    },
+    {
+      "id": "q03",
+      "question": "Roughly how large was Johnson & Johnson's global headcount in its 2023 annual report?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "JNJ-2023::0000",
+        "JNJ-2023::0009",
+        "JNJ-2023::0025",
+        "JNJ-2023::0089",
+        "JNJ-2023::0091",
+        "JNJ-2023::0185"
+      ],
+      "reference_answer": "Approximately 131,900 employees worldwide.",
+      "scope": {
+        "ticker": "JNJ",
+        "years": [
+          2023
+        ]
+      },
+      "relevance_pattern": "131,900"
+    },
+    {
+      "id": "q04",
+      "question": "Describe the intrusion Microsoft disclosed in which an attacker guessed credentials on a disused account.",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "MSFT-2024::0019",
+        "MSFT-2025::0016",
+        "MSFT-2026::0020",
+        "MSFT-2026::0021"
+      ],
+      "reference_answer": "A nation-state associated threat actor used a password spray attack beginning in late November 2023 to compromise a legacy test account, then reached Microsoft email accounts and some source code repositories.",
+      "scope": {
+        "ticker": "MSFT"
+      },
+      "relevance_pattern": "password spray"
+    },
+    {
+      "id": "q05",
+      "question": "What earnings-per-share and cash-conversion targets does Procter & Gamble set out in its stated long-term growth plan?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "PG-2023::0080",
+        "PG-2023::0081",
+        "PG-2024::0085",
+        "PG-2024::0086",
+        "PG-2025::0085",
+        "PG-2025::0086",
+        "PG-2026::0084",
+        "PG-2026::0085"
+      ],
+      "reference_answer": "Core EPS growth of mid-to-high single digits and adjusted free cash flow productivity of 90% or greater, alongside organic sales growth above market rates.",
+      "scope": {
+        "ticker": "PG"
+      },
+      "relevance_pattern": "growth algorithm"
+    },
+    {
+      "id": "q06",
+      "question": "When Walmart remodels a location, what size change causes it to be left out of the same-store sales figure?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "WMT-2024::0031"
+      ],
+      "reference_answer": "A relocation or expansion that changes the store's retail square feet by more than five percent excludes it from comparable sales.",
+      "scope": {
+        "ticker": "WMT"
+      },
+      "relevance_pattern": "more than five percent"
+    },
+    {
+      "id": "q07",
+      "question": "Why does Walmart say a ratings agency lowering its grade would hurt it?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "WMT-2024::0088",
+        "WMT-2025::0078",
+        "WMT-2025::0079",
+        "WMT-2026::0080",
+        "WMT-2026::0081"
+      ],
+      "reference_answer": "A downgrade could raise future borrowing costs, impair access to capital and credit markets, and reduce its flexibility in the commercial paper market.",
+      "scope": {
+        "ticker": "WMT"
+      },
+      "relevance_pattern": "downgrade"
+    },
+    {
+      "id": "q08",
+      "question": "What share of the laundry and fabric market does Procter & Gamble claim to hold?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "PG-2023::0075",
+        "PG-2024::0080",
+        "PG-2025::0079",
+        "PG-2025::0080",
+        "PG-2025::0081",
+        "PG-2026::0079"
+      ],
+      "reference_answer": "P&G says it is the global market leader in fabric care with over 35% market share, primarily behind Tide, Ariel and Downy.",
+      "scope": {
+        "ticker": "PG"
+      },
+      "relevance_pattern": "over 35%|35% market share"
+    },
+    {
+      "id": "q09",
+      "question": "What guiding document does Johnson & Johnson say sets out its obligations to patients and shareholders?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "JNJ-2022::0026",
+        "JNJ-2023::0026",
+        "JNJ-2024::0026",
+        "JNJ-2025::0030"
+      ],
+      "reference_answer": "Our Credo, which states the company's responsibilities to patients, consumers, customers, healthcare professionals, employees, communities and shareholders.",
+      "scope": {
+        "ticker": "JNJ"
+      },
+      "relevance_pattern": "Credo[^.]{0,120}responsibilit"
+    },
+    {
+      "id": "q10",
+      "question": "What does Microsoft say about employees organising collectively?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "MSFT-2023::0065",
+        "MSFT-2023::0066",
+        "MSFT-2024::0073",
+        "MSFT-2024::0074",
+        "MSFT-2025::0066",
+        "MSFT-2026::0077"
+      ],
+      "reference_answer": "Microsoft's workforce is predominantly non-unionized, but more U.S. workers are exercising the right to form or join a union, which could raise costs and force operational changes.",
+      "scope": {
+        "ticker": "MSFT"
+      },
+      "relevance_pattern": "unioniz"
+    },
+    {
+      "id": "q11",
+      "question": "Where does Apple say most of its hardware is physically assembled?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "AAPL-2022::0007",
+        "AAPL-2022::0020",
+        "AAPL-2022::0029",
+        "AAPL-2022::0030",
+        "AAPL-2022::0185"
+      ],
+      "reference_answer": "Substantially all hardware is manufactured by outsourcing partners located primarily in Asia, with some Mac computers made in the U.S. and Ireland.",
+      "scope": {
+        "ticker": "AAPL"
+      },
+      "relevance_pattern": "outsourcing partners[^.]{0,60}primarily in Asia"
+    },
+    {
+      "id": "q12",
+      "question": "What does Johnson & Johnson say about the odds that a research programme becomes a sellable product?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "JNJ-2022::0057",
+        "JNJ-2023::0055",
+        "JNJ-2024::0055",
+        "JNJ-2025::0058"
+      ],
+      "reference_answer": "Only a very few biopharmaceutical research and development programs result in commercially viable products.",
+      "scope": {
+        "ticker": "JNJ"
+      },
+      "relevance_pattern": "commercially viable products"
+    },
+    {
+      "id": "q13",
+      "question": "What gender and background composition did Procter & Gamble report for its staff in its fiscal 2024 annual report?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "PG-2024::0008",
+        "PG-2024::0009"
+      ],
+      "reference_answer": "42% of global employees are women and 32% of U.S. employees identify as multicultural.",
+      "scope": {
+        "ticker": "PG",
+        "years": [
+          2024
+        ]
+      },
+      "relevance_pattern": "\\d+% of our global employees are women"
+    },
+    {
+      "id": "q14",
+      "question": "What penalties does Apple say could follow from breaking its own stated commitments about handling customer information?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "AAPL-2022::0067",
+        "AAPL-2022::0068",
+        "AAPL-2023::0065",
+        "AAPL-2023::0066",
+        "AAPL-2024::0066",
+        "AAPL-2025::0067"
+      ],
+      "reference_answer": "Failure to comply with its privacy statements or with privacy and data protection laws could bring inquiries, proceedings and penalties from governmental entities, plus significant costs and forced changes to business practices.",
+      "scope": {
+        "ticker": "AAPL"
+      },
+      "relevance_pattern": "privacy polic[^.]{0,200}(penalt|proceeding)|failure[^.]{0,120}privacy"
+    },
+    {
+      "id": "q15",
+      "question": "Which corporate transaction does Johnson & Johnson tie to its 2023 operating cash flow discussion?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "JNJ-2023::0131",
+        "JNJ-2023::0132"
+      ],
+      "reference_answer": "The Kenvue separation, whose gain is reconciled out of net earnings in the 2023 cash flow from operations discussion.",
+      "scope": {
+        "ticker": "JNJ",
+        "years": [
+          2023
+        ]
+      },
+      "relevance_pattern": "gain on the Kenvue separation"
+    },
+    {
+      "id": "q16",
+      "question": "How does Microsoft characterise how hard it is for a new rival to enter its markets?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "MSFT-2023::0002",
+        "MSFT-2024::0004",
+        "MSFT-2024::0005",
+        "MSFT-2025::0002",
+        "MSFT-2026::0002",
+        "MSFT-2026::0003"
+      ],
+      "reference_answer": "Barriers to entry in many of its businesses are low, and those areas evolve rapidly with disruptive technologies and frequent new product introductions.",
+      "scope": {
+        "ticker": "MSFT"
+      },
+      "relevance_pattern": "[Bb]arriers to entry"
+    },
+    {
+      "id": "q17",
+      "question": "What deceptive technique does Apple describe attackers using to trick staff into handing over login details?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "AAPL-2022::0052",
+        "AAPL-2023::0050",
+        "AAPL-2023::0051",
+        "AAPL-2024::0051",
+        "AAPL-2025::0050"
+      ],
+      "reference_answer": "Third parties can fraudulently induce Apple's or its vendors' employees or customers into disclosing user names, passwords or other sensitive information.",
+      "scope": {
+        "ticker": "AAPL"
+      },
+      "relevance_pattern": "fraudulently induce"
+    },
+    {
+      "id": "q18",
+      "question": "Which cost pressures does Procter & Gamble say it manages through pricing and sourcing decisions?",
+      "answerable": true,
+      "relevant_chunk_ids": [
+        "PG-2023::0025",
+        "PG-2024::0024",
+        "PG-2025::0025",
+        "PG-2025::0026",
+        "PG-2026::0025",
+        "PG-2026::0026"
+      ],
+      "reference_answer": "Commodity and input cost fluctuations - including transport, energy, pension and healthcare - which it manages via pricing actions, cost saving projects and sourcing decisions.",
+      "scope": {
+        "ticker": "PG"
+      },
+      "relevance_pattern": "pricing actions, cost saving projects and sourcing decisions"
+    },
+    {
+      "id": "u01",
+      "question": "What was Tesla's automotive gross margin in fiscal 2024?",
+      "answerable": false,
+      "relevant_chunk_ids": [],
+      "reference_answer": "Tesla is not in this corpus, which covers only Apple, Microsoft, Johnson & Johnson, Walmart and Procter & Gamble."
+    },
+    {
+      "id": "u02",
+      "question": "What is the exact base salary paid to Apple's chief executive?",
+      "answerable": false,
+      "relevant_chunk_ids": [],
+      "reference_answer": "Executive compensation detail lives in the proxy statement (DEF 14A); Item 11 of the 10-K incorporates it by reference rather than stating it."
+    },
+    {
+      "id": "u03",
+      "question": "How many patent applications did Microsoft file during the year?",
+      "answerable": false,
+      "relevant_chunk_ids": [],
+      "reference_answer": "10-K filings do not disclose annual patent application counts."
+    },
+    {
+      "id": "u04",
+      "question": "What customer satisfaction score did Walmart record for its stores?",
+      "answerable": false,
+      "relevant_chunk_ids": [],
+      "reference_answer": "Walmart does not report a customer satisfaction score in its 10-K."
+    }
+  ]
+}

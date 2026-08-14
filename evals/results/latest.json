@@ -1,0 +1,694 @@
+{
+  "timestamp": "2026-08-14T22:28:57+00:00",
+  "gold_set": {
+    "path": "gold_set.json",
+    "total": 22,
+    "answerable": 18,
+    "unanswerable": 4,
+    "provenance": "Hand-written by a human reading real chunks from the built index. No LLM was used to generate questions or labels. Relevance is a SET: every chunk that independently answers the question is labelled relevant, enumerated by the recorded regex within the recorded scope.",
+    "built_against_index": {
+      "corpus_fingerprint": "7c80f7b18ed706d8",
+      "num_chunks": 5780,
+      "num_docs": 19,
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+    }
+  },
+  "index": {
+    "corpus_fingerprint": "7c80f7b18ed706d8",
+    "num_docs": 19,
+    "num_chunks": 5780,
+    "created_at": "2026-08-14T22:22:17+00:00"
+  },
+  "config": {
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "chunk_size_tokens": 256,
+    "chunk_overlap_tokens": 51,
+    "top_k": 5,
+    "fetch_k": 25,
+    "mmr_lambda": 0.6,
+    "use_mmr": false
+  },
+  "retrieval": {
+    "recall@1": {
+      "mean": 0.5,
+      "ci95": [
+        0.2778,
+        0.7222
+      ],
+      "n": 18
+    },
+    "recall@3": {
+      "mean": 0.5,
+      "ci95": [
+        0.2778,
+        0.7222
+      ],
+      "n": 18
+    },
+    "recall@5": {
+      "mean": 0.6111,
+      "ci95": [
+        0.3889,
+        0.8333
+      ],
+      "n": 18
+    },
+    "recall@10": {
+      "mean": 0.7222,
+      "ci95": [
+        0.5,
+        0.8889
+      ],
+      "n": 18
+    },
+    "coverage_recall@1": {
+      "mean": 0.1125,
+      "ci95": [
+        0.0509,
+        0.1746
+      ],
+      "n": 18
+    },
+    "coverage_recall@3": {
+      "mean": 0.2245,
+      "ci95": [
+        0.1074,
+        0.3458
+      ],
+      "n": 18
+    },
+    "coverage_recall@5": {
+      "mean": 0.3242,
+      "ci95": [
+        0.1685,
+        0.4778
+      ],
+      "n": 18
+    },
+    "coverage_recall@10": {
+      "mean": 0.4736,
+      "ci95": [
+        0.2944,
+        0.6482
+      ],
+      "n": 18
+    },
+    "precision@1": {
+      "mean": 0.5,
+      "ci95": [
+        0.2778,
+        0.7222
+      ],
+      "n": 18
+    },
+    "precision@3": {
+      "mean": 0.3519,
+      "ci95": [
+        0.1667,
+        0.537
+      ],
+      "n": 18
+    },
+    "precision@5": {
+      "mean": 0.3222,
+      "ci95": [
+        0.1667,
+        0.4778
+      ],
+      "n": 18
+    },
+    "precision@10": {
+      "mean": 0.2222,
+      "ci95": [
+        0.1333,
+        0.3111
+      ],
+      "n": 18
+    },
+    "mrr@1": {
+      "mean": 0.5,
+      "ci95": [
+        0.2778,
+        0.7222
+      ],
+      "n": 18
+    },
+    "mrr@3": {
+      "mean": 0.5,
+      "ci95": [
+        0.2778,
+        0.7222
+      ],
+      "n": 18
+    },
+    "mrr@5": {
+      "mean": 0.5278,
+      "ci95": [
+        0.2917,
+        0.7361
+      ],
+      "n": 18
+    },
+    "mrr@10": {
+      "mean": 0.5419,
+      "ci95": [
+        0.3116,
+        0.744
+      ],
+      "n": 18
+    },
+    "ndcg@1": {
+      "mean": 0.5,
+      "ci95": [
+        0.2778,
+        0.7222
+      ],
+      "n": 18
+    },
+    "ndcg@3": {
+      "mean": 0.3935,
+      "ci95": [
+        0.1961,
+        0.5766
+      ],
+      "n": 18
+    },
+    "ndcg@5": {
+      "mean": 0.3835,
+      "ci95": [
+        0.2064,
+        0.5509
+      ],
+      "n": 18
+    },
+    "ndcg@10": {
+      "mean": 0.4333,
+      "ci95": [
+        0.2641,
+        0.5927
+      ],
+      "n": 18
+    }
+  },
+  "latency_ms": {
+    "p50": 10.7,
+    "p95": 12.7,
+    "mean": 13.1
+  },
+  "score_probe": [
+    {
+      "id": "q01",
+      "question": "Which supplier arrangement does Apple flag as a hazard when a part is made by exactly one vendor?",
+      "answerable": true,
+      "top_score": 0.6397,
+      "top_chunk": "AAPL-2023::0029"
+    },
+    {
+      "id": "q02",
+      "question": "What did Apple report as its worldwide sales total for fiscal 2022?",
+      "answerable": true,
+      "top_score": 0.736,
+      "top_chunk": "AAPL-2024::0093"
+    },
+    {
+      "id": "q03",
+      "question": "Roughly how large was Johnson & Johnson's global headcount in its 2023 annual report?",
+      "answerable": true,
+      "top_score": 0.579,
+      "top_chunk": "JNJ-2025::0325"
+    },
+    {
+      "id": "q04",
+      "question": "Describe the intrusion Microsoft disclosed in which an attacker guessed credentials on a disused account.",
+      "answerable": true,
+      "top_score": 0.6013,
+      "top_chunk": "MSFT-2024::0019"
+    },
+    {
+      "id": "q05",
+      "question": "What earnings-per-share and cash-conversion targets does Procter & Gamble set out in its stated long-term growth plan?",
+      "answerable": true,
+      "top_score": 0.7447,
+      "top_chunk": "PG-2023::0081"
+    },
+    {
+      "id": "q06",
+      "question": "When Walmart remodels a location, what size change causes it to be left out of the same-store sales figure?",
+      "answerable": true,
+      "top_score": 0.5992,
+      "top_chunk": "WMT-2026::0008"
+    },
+    {
+      "id": "q07",
+      "question": "Why does Walmart say a ratings agency lowering its grade would hurt it?",
+      "answerable": true,
+      "top_score": 0.5884,
+      "top_chunk": "WMT-2026::0080"
+    },
+    {
+      "id": "q08",
+      "question": "What share of the laundry and fabric market does Procter & Gamble claim to hold?",
+      "answerable": true,
+      "top_score": 0.6654,
+      "top_chunk": "PG-2025::0203"
+    },
+    {
+      "id": "q09",
+      "question": "What guiding document does Johnson & Johnson say sets out its obligations to patients and shareholders?",
+      "answerable": true,
+      "top_score": 0.5909,
+      "top_chunk": "JNJ-2023::0019"
+    },
+    {
+      "id": "q10",
+      "question": "What does Microsoft say about employees organising collectively?",
+      "answerable": true,
+      "top_score": 0.5201,
+      "top_chunk": "MSFT-2026::0077"
+    },
+    {
+      "id": "q11",
+      "question": "Where does Apple say most of its hardware is physically assembled?",
+      "answerable": true,
+      "top_score": 0.554,
+      "top_chunk": "AAPL-2023::0169"
+    },
+    {
+      "id": "q12",
+      "question": "What does Johnson & Johnson say about the odds that a research programme becomes a sellable product?",
+      "answerable": true,
+      "top_score": 0.6137,
+      "top_chunk": "JNJ-2023::0055"
+    },
+    {
+      "id": "q13",
+      "question": "What gender and background composition did Procter & Gamble report for its staff in its fiscal 2024 annual report?",
+      "answerable": true,
+      "top_score": 0.6875,
+      "top_chunk": "PG-2023::0051"
+    },
+    {
+      "id": "q14",
+      "question": "What penalties does Apple say could follow from breaking its own stated commitments about handling customer information?",
+      "answerable": true,
+      "top_score": 0.698,
+      "top_chunk": "AAPL-2022::0067"
+    },
+    {
+      "id": "q15",
+      "question": "Which corporate transaction does Johnson & Johnson tie to its 2023 operating cash flow discussion?",
+      "answerable": true,
+      "top_score": 0.7025,
+      "top_chunk": "JNJ-2023::0131"
+    },
+    {
+      "id": "q16",
+      "question": "How does Microsoft characterise how hard it is for a new rival to enter its markets?",
+      "answerable": true,
+      "top_score": 0.562,
+      "top_chunk": "MSFT-2023::0002"
+    },
+    {
+      "id": "q17",
+      "question": "What deceptive technique does Apple describe attackers using to trick staff into handing over login details?",
+      "answerable": true,
+      "top_score": 0.6249,
+      "top_chunk": "AAPL-2023::0050"
+    },
+    {
+      "id": "q18",
+      "question": "Which cost pressures does Procter & Gamble say it manages through pricing and sourcing decisions?",
+      "answerable": true,
+      "top_score": 0.6527,
+      "top_chunk": "PG-2026::0100"
+    },
+    {
+      "id": "u01",
+      "question": "What was Tesla's automotive gross margin in fiscal 2024?",
+      "answerable": false,
+      "top_score": 0.4481,
+      "top_chunk": "AAPL-2025::0100"
+    },
+    {
+      "id": "u02",
+      "question": "What is the exact base salary paid to Apple's chief executive?",
+      "answerable": false,
+      "top_score": 0.5632,
+      "top_chunk": "AAPL-2023::0172"
+    },
+    {
+      "id": "u03",
+      "question": "How many patent applications did Microsoft file during the year?",
+      "answerable": false,
+      "top_score": 0.537,
+      "top_chunk": "MSFT-2025::0223"
+    },
+    {
+      "id": "u04",
+      "question": "What customer satisfaction score did Walmart record for its stores?",
+      "answerable": false,
+      "top_score": 0.5679,
+      "top_chunk": "WMT-2026::0046"
+    }
+  ],
+  "score_range": {
+    "answerable": {
+      "n": 18,
+      "min": 0.5201,
+      "max": 0.7447
+    },
+    "unanswerable": {
+      "n": 4,
+      "min": 0.4481,
+      "max": 0.5679
+    }
+  },
+  "generation": null,
+  "eval_seconds": 0.29,
+  "ablation": {
+    "dense": {
+      "recall@1": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "recall@3": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "recall@5": {
+        "mean": 0.6111,
+        "ci95": [
+          0.3889,
+          0.8333
+        ],
+        "n": 18
+      },
+      "recall@10": {
+        "mean": 0.7222,
+        "ci95": [
+          0.5,
+          0.8889
+        ],
+        "n": 18
+      },
+      "coverage_recall@1": {
+        "mean": 0.1125,
+        "ci95": [
+          0.0509,
+          0.1746
+        ],
+        "n": 18
+      },
+      "coverage_recall@3": {
+        "mean": 0.2245,
+        "ci95": [
+          0.1074,
+          0.3458
+        ],
+        "n": 18
+      },
+      "coverage_recall@5": {
+        "mean": 0.3242,
+        "ci95": [
+          0.1685,
+          0.4778
+        ],
+        "n": 18
+      },
+      "coverage_recall@10": {
+        "mean": 0.4736,
+        "ci95": [
+          0.2944,
+          0.6482
+        ],
+        "n": 18
+      },
+      "precision@1": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "precision@3": {
+        "mean": 0.3519,
+        "ci95": [
+          0.1667,
+          0.537
+        ],
+        "n": 18
+      },
+      "precision@5": {
+        "mean": 0.3222,
+        "ci95": [
+          0.1667,
+          0.4778
+        ],
+        "n": 18
+      },
+      "precision@10": {
+        "mean": 0.2222,
+        "ci95": [
+          0.1333,
+          0.3111
+        ],
+        "n": 18
+      },
+      "mrr@1": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "mrr@3": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "mrr@5": {
+        "mean": 0.5278,
+        "ci95": [
+          0.2917,
+          0.7361
+        ],
+        "n": 18
+      },
+      "mrr@10": {
+        "mean": 0.5419,
+        "ci95": [
+          0.3116,
+          0.744
+        ],
+        "n": 18
+      },
+      "ndcg@1": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "ndcg@3": {
+        "mean": 0.3935,
+        "ci95": [
+          0.1961,
+          0.5766
+        ],
+        "n": 18
+      },
+      "ndcg@5": {
+        "mean": 0.3835,
+        "ci95": [
+          0.2064,
+          0.5509
+        ],
+        "n": 18
+      },
+      "ndcg@10": {
+        "mean": 0.4333,
+        "ci95": [
+          0.2641,
+          0.5927
+        ],
+        "n": 18
+      }
+    },
+    "mmr": {
+      "recall@1": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "recall@3": {
+        "mean": 0.6111,
+        "ci95": [
+          0.3889,
+          0.8333
+        ],
+        "n": 18
+      },
+      "recall@5": {
+        "mean": 0.7778,
+        "ci95": [
+          0.5556,
+          0.9444
+        ],
+        "n": 18
+      },
+      "recall@10": {
+        "mean": 0.7778,
+        "ci95": [
+          0.5556,
+          0.9444
+        ],
+        "n": 18
+      },
+      "coverage_recall@1": {
+        "mean": 0.1125,
+        "ci95": [
+          0.0509,
+          0.1746
+        ],
+        "n": 18
+      },
+      "coverage_recall@3": {
+        "mean": 0.1279,
+        "ci95": [
+          0.0694,
+          0.1889
+        ],
+        "n": 18
+      },
+      "coverage_recall@5": {
+        "mean": 0.1594,
+        "ci95": [
+          0.1099,
+          0.2176
+        ],
+        "n": 18
+      },
+      "coverage_recall@10": {
+        "mean": 0.2267,
+        "ci95": [
+          0.146,
+          0.307
+        ],
+        "n": 18
+      },
+      "precision@1": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "precision@3": {
+        "mean": 0.2037,
+        "ci95": [
+          0.1296,
+          0.2778
+        ],
+        "n": 18
+      },
+      "precision@5": {
+        "mean": 0.1556,
+        "ci95": [
+          0.1111,
+          0.1889
+        ],
+        "n": 18
+      },
+      "precision@10": {
+        "mean": 0.1167,
+        "ci95": [
+          0.0722,
+          0.1611
+        ],
+        "n": 18
+      },
+      "mrr@1": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "mrr@3": {
+        "mean": 0.5463,
+        "ci95": [
+          0.2963,
+          0.75
+        ],
+        "n": 18
+      },
+      "mrr@5": {
+        "mean": 0.5824,
+        "ci95": [
+          0.3574,
+          0.7657
+        ],
+        "n": 18
+      },
+      "mrr@10": {
+        "mean": 0.5824,
+        "ci95": [
+          0.3574,
+          0.7657
+        ],
+        "n": 18
+      },
+      "ndcg@1": {
+        "mean": 0.5,
+        "ci95": [
+          0.2778,
+          0.7222
+        ],
+        "n": 18
+      },
+      "ndcg@3": {
+        "mean": 0.2721,
+        "ci95": [
+          0.1548,
+          0.3679
+        ],
+        "n": 18
+      },
+      "ndcg@5": {
+        "mean": 0.2345,
+        "ci95": [
+          0.1514,
+          0.3097
+        ],
+        "n": 18
+      },
+      "ndcg@10": {
+        "mean": 0.2557,
+        "ci95": [
+          0.1639,
+          0.3421
+        ],
+        "n": 18
+      }
+    }
+  }
+}
