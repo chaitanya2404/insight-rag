@@ -35,10 +35,17 @@ def _setup_logging(verbose: bool, quiet: bool) -> None:
 
 def _load_retriever(cfg: Config, top_k: int | None = None):
     from .indexing.pipeline import load_index, make_embedder
+    from .retrieval.bm25 import BM25Index
     from .retrieval.retriever import Retriever
 
     store, manifest = load_index(cfg)
     embedder = make_embedder(cfg)
+
+    # The lexical index is built from the store's own chunks, so both retrievers describe exactly
+    # the same corpus. It costs a fraction of a second over 5,780 chunks and needs no model, so
+    # it is always constructed; whether it is *used* stays a per-call decision.
+    bm25 = BM25Index.build([c.chunk_id for c in store.chunks], [c.text for c in store.chunks])
+
     return (
         Retriever(
             embedder,
@@ -48,6 +55,8 @@ def _load_retriever(cfg: Config, top_k: int | None = None):
             mmr_lambda=cfg.retrieval.mmr_lambda,
             use_mmr=cfg.retrieval.use_mmr,
             min_score=cfg.retrieval.min_score,
+            bm25_index=bm25,
+            use_hybrid=getattr(cfg.retrieval, "use_hybrid", False),
         ),
         manifest,
     )
@@ -278,13 +287,22 @@ def cmd_eval(args: argparse.Namespace, cfg: Config) -> int:
             print(f"  {label:<13} {entry['n']:2d} questions  {entry['min']:.3f} - {entry['max']:.3f}")
 
     if args.compare and "ablation" in result:
-        print("\nAblation (dense vs MMR), same gold set and index:\n")
-        print("| Metric | dense | MMR | delta |")
-        print("|---|---|---|---|")
+        ablation = result["ablation"]
+        # Rendered from whatever configurations were actually run rather than from a hardcoded
+        # pair, so adding a strategy to compare_configurations shows up here without a second
+        # edit — and a strategy that was skipped is visibly absent instead of silently missing.
+        configs = list(ablation)
+        baseline = configs[0]
+
+        print(f"\nAblation ({', '.join(configs)}), same gold set and index:\n")
+        print("| Metric | " + " | ".join(configs) + f" | delta vs {baseline} |")
+        print("|---" * (len(configs) + 2) + "|")
+
         for key in ("recall@5", "mrr@10", "ndcg@10", "precision@5"):
-            d = result["ablation"]["dense"][key]["mean"]
-            m = result["ablation"]["mmr"][key]["mean"]
-            print(f"| {key} | {d:.3f} | {m:.3f} | {m - d:+.3f} |")
+            values = [ablation[c][key]["mean"] for c in configs]
+            best = max(values)
+            cells = " | ".join(f"{v:.3f}" for v in values)
+            print(f"| {key} | {cells} | {best - values[0]:+.3f} |")
 
     print(
         "\nNote: retrieval metrics are the whole harness. Answer-quality eval is "

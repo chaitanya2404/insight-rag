@@ -77,6 +77,7 @@ def run_retrieval_eval(
     ks: tuple[int, ...] = (1, 3, 5, 10),
     bootstrap_samples: int = 1000,
     use_mmr: bool | None = None,
+    use_hybrid: bool | None = None,
 ) -> dict[str, Any]:
     """Rank every question once at max(ks), then score at each k."""
     max_k = max(ks)
@@ -90,7 +91,9 @@ def run_retrieval_eval(
 
     for q in gold["questions"]:
         started = time.perf_counter()
-        hits = retriever.retrieve(q["question"], top_k=max_k, use_mmr=use_mmr)
+        hits = retriever.retrieve(
+            q["question"], top_k=max_k, use_mmr=use_mmr, use_hybrid=use_hybrid
+        )
         latencies.append((time.perf_counter() - started) * 1000)
 
         rankings[q["id"]] = [h.chunk.chunk_id for h in hits]
@@ -145,15 +148,33 @@ def score_ranges(score_probe: list[dict[str, Any]]) -> dict[str, Any]:
 def compare_configurations(
     retriever: Retriever, gold: dict[str, Any], ks: tuple[int, ...], samples: int
 ) -> dict[str, Any]:
-    """Ablation: dense-only vs MMR, on the same gold set and the same index.
+    """Ablation across retrieval strategies, on the same gold set and the same index.
 
     This table is the most portfolio-valuable artifact in the repo - it shows
     the default was measured rather than assumed.
+
+    Hybrid rows appear only when the retriever was built with a lexical index. Reporting a
+    "hybrid" row that silently fell back to dense would be worse than omitting it: the number
+    would look like evidence while measuring nothing.
     """
-    return {
-        "dense": run_retrieval_eval(retriever, gold, ks, samples, use_mmr=False)["metrics"],
-        "mmr": run_retrieval_eval(retriever, gold, ks, samples, use_mmr=True)["metrics"],
+    configurations = {
+        "dense": run_retrieval_eval(retriever, gold, ks, samples, use_mmr=False, use_hybrid=False)[
+            "metrics"
+        ],
+        "mmr": run_retrieval_eval(retriever, gold, ks, samples, use_mmr=True, use_hybrid=False)[
+            "metrics"
+        ],
     }
+
+    if retriever.bm25_index is not None:
+        configurations["hybrid"] = run_retrieval_eval(
+            retriever, gold, ks, samples, use_mmr=False, use_hybrid=True
+        )["metrics"]
+        configurations["hybrid+mmr"] = run_retrieval_eval(
+            retriever, gold, ks, samples, use_mmr=True, use_hybrid=True
+        )["metrics"]
+
+    return configurations
 
 
 def format_markdown(result: dict[str, Any], ks: tuple[int, ...]) -> str:

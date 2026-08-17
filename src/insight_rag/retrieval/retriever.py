@@ -17,6 +17,7 @@ import numpy as np
 from ..embedding.base import Embedder
 from ..indexing.numpy_store import NumpyVectorStore
 from ..types import RetrievedChunk
+from .bm25 import BM25Index, reciprocal_rank_fusion
 
 log = logging.getLogger(__name__)
 
@@ -81,6 +82,8 @@ class Retriever:
         mmr_lambda: float = 0.6,
         use_mmr: bool = True,
         min_score: float | None = None,
+        bm25_index: BM25Index | None = None,
+        use_hybrid: bool = False,
     ):
         self.embedder = embedder
         self.store = store
@@ -89,6 +92,71 @@ class Retriever:
         self.mmr_lambda = mmr_lambda
         self.use_mmr = use_mmr
         self.min_score = min_score
+        self.bm25_index = bm25_index
+        # Hybrid is opt-in and silently impossible without a lexical index, so the flag is
+        # reconciled here rather than failing later inside a request.
+        self.use_hybrid = use_hybrid and bm25_index is not None
+
+    @classmethod
+    def with_hybrid(cls, embedder: Embedder, store: NumpyVectorStore, **kwargs) -> Retriever:
+        """Build a retriever with a BM25 index derived from the store's own chunks.
+
+        Constructing the lexical index from the same chunks the vectors were built from is what
+        keeps the two retrievers describing the same corpus. Building it from the source documents
+        instead would let chunk boundaries drift apart, and a fused ranking over two different
+        segmentations returns ids that do not exist on one side.
+        """
+        index = BM25Index.build(
+            [c.chunk_id for c in store.chunks], [c.text for c in store.chunks]
+        )
+        return cls(embedder, store, bm25_index=index, use_hybrid=True, **kwargs)
+
+    def _fuse_with_lexical(self, question: str, dense_hits: list, fetch: int) -> list:
+        """Re-order dense candidates by fusing them with a BM25 ranking.
+
+        The fused set is the union of both retrievers, not the intersection. Intersecting would
+        discard exactly the results hybrid retrieval exists to recover: the passage BM25 found
+        because it contains the literal term, which the embedding ranked nowhere near the top.
+
+        Returns the same ``(chunk, score)`` shape the dense path produces, so MMR and the source
+        filter downstream neither know nor care that fusion happened.
+        """
+        lexical = self.bm25_index.search(question, fetch)
+        if not lexical:
+            # No lexical match at all — the query is pure paraphrase. Dense order stands.
+            return dense_hits
+
+        dense_ids = [chunk.chunk_id for chunk, _ in dense_hits]
+        lexical_ids = [doc_id for doc_id, _ in lexical]
+
+        fused = reciprocal_rank_fusion([dense_ids, lexical_ids], fetch)
+
+        by_id = {chunk.chunk_id: (chunk, score) for chunk, score in dense_hits}
+        chunks_by_id = {c.chunk_id: c for c in self.store.chunks}
+        dense_rank = {cid: i for i, cid in enumerate(dense_ids)}
+        lexical_rank = {cid: i for i, cid in enumerate(lexical_ids)}
+
+        ordered = []
+        for chunk_id, fused_score in fused:
+            if chunk_id in by_id:
+                chunk, _ = by_id[chunk_id]
+            else:
+                # Lexical-only hit: it never appeared in the dense candidates, which is precisely
+                # the case hybrid retrieval is for. The dense score is meaningless for it, and the
+                # fused score is what ranks it, so no cosine value is invented here.
+                chunk = chunks_by_id.get(chunk_id)
+                if chunk is None:
+                    continue
+            ordered.append((chunk, fused_score))
+            log.debug(
+                "fuse chunk=%s dense_rank=%s lexical_rank=%s fused=%.5f",
+                chunk_id,
+                dense_rank.get(chunk_id),
+                lexical_rank.get(chunk_id),
+                fused_score,
+            )
+
+        return ordered
 
     def retrieve(
         self,
@@ -96,23 +164,34 @@ class Retriever:
         top_k: int | None = None,
         use_mmr: bool | None = None,
         source_filter: list[str] | None = None,
+        use_hybrid: bool | None = None,
     ) -> list[RetrievedChunk]:
         started = time.perf_counter()
         k = top_k or self.top_k
         want_mmr = self.use_mmr if use_mmr is None else use_mmr
+        want_hybrid = (self.use_hybrid if use_hybrid is None else use_hybrid) and (
+            self.bm25_index is not None
+        )
 
         query_vec = self.embedder.embed_query(question)
 
         # Over-fetch, then narrow: MMR needs candidates to diversify among, and
         # a source filter needs headroom to survive.
-        fetch = max(self.fetch_k, k * 5) if (want_mmr or source_filter) else k
+        fetch = max(self.fetch_k, k * 5) if (want_mmr or source_filter or want_hybrid) else k
         hits = self.store.search(query_vec, fetch)
+
+        if want_hybrid:
+            hits = self._fuse_with_lexical(question, hits, fetch)
 
         if source_filter:
             allowed = {s.upper() for s in source_filter}
             hits = [(c, s) for c, s in hits if c.ticker.upper() in allowed]
 
-        if self.min_score is not None:
+        # min_score is a cosine threshold. Fused RRF scores are ~1/60 by construction and live on
+        # an entirely different scale, so applying the same threshold after fusion would discard
+        # every result. Skipped rather than rescaled: an RRF score has no meaningful absolute
+        # interpretation to threshold on in the first place.
+        if self.min_score is not None and not want_hybrid:
             hits = [(c, s) for c, s in hits if s >= self.min_score]
 
         if not hits:
@@ -136,8 +215,12 @@ class Retriever:
                         chunk=chunk,
                         score=float(score),
                         rank=rank,
-                        retriever="mmr",
-                        debug={"dense": float(score), "mmr_penalty": float(penalty)},
+                        retriever="hybrid+mmr" if want_hybrid else "mmr",
+                        debug={
+                            "score": float(score),
+                            "mmr_penalty": float(penalty),
+                            "hybrid": want_hybrid,
+                        },
                     )
                 )
         else:
@@ -147,17 +230,18 @@ class Retriever:
                         chunk=chunk,
                         score=float(score),
                         rank=rank,
-                        retriever="dense",
-                        debug={"dense": float(score)},
+                        retriever="hybrid" if want_hybrid else "dense",
+                        debug={"dense": float(score), "hybrid": want_hybrid},
                     )
                 )
 
         took_ms = (time.perf_counter() - started) * 1000
         log.info(
-            "retrieve.complete k=%d fetch_k=%d mmr=%s top_score=%.4f ms=%.1f",
+            "retrieve.complete k=%d fetch_k=%d mmr=%s hybrid=%s top_score=%.4f ms=%.1f",
             k,
             fetch,
             want_mmr,
+            want_hybrid,
             results[0].score if results else 0.0,
             took_ms,
         )

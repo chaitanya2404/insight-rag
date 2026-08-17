@@ -90,12 +90,14 @@ once relevance is a set:
 
 ### The ablation behind the default
 
-| Metric | dense | MMR (λ=0.6) | delta |
-|---|---|---|---|
-| Recall@5 | 0.611 | **0.778** | **+0.167** |
-| MRR@10 | 0.542 | **0.582** | +0.040 |
-| nDCG@10 | **0.433** | 0.256 | **−0.178** |
-| Precision@5 | **0.322** | 0.156 | **−0.167** |
+| Metric | dense | MMR (λ=0.6) | hybrid (BM25+RRF) | hybrid+MMR |
+|---|---|---|---|---|
+| Recall@5 | 0.611 [0.39–0.83] | **0.778** [0.56–0.94] | 0.667 [0.44–0.83] | 0.500 [0.28–0.72] |
+| MRR@10 | 0.542 [0.31–0.74] | **0.582** [0.36–0.77] | 0.475 [0.28–0.67] | 0.433 [0.23–0.64] |
+| nDCG@10 | **0.433** [0.26–0.59] | 0.256 [0.16–0.34] | 0.393 [0.23–0.56] | 0.203 [0.11–0.33] |
+| Precision@5 | **0.322** [0.17–0.48] | 0.156 [0.11–0.19] | 0.300 [0.17–0.43] | 0.100 [0.06–0.14] |
+
+Brackets are bootstrapped 95% confidence intervals over n=18 answerable questions.
 
 **This result is mixed, and it did not used to be.** An earlier version of this
 README reported MMR losing on all four metrics. That table was measured against
@@ -124,6 +126,39 @@ full of near-duplicates* — and MMR's entire job is to suppress near-duplicates
 It is penalising exactly the chunks the gold set marks correct, which is also
 why a gold set that rewarded answer *diversity* ("compare supply chain risk
 across all five companies") would likely favour MMR.
+
+### Hybrid retrieval: measured, and left off
+
+BM25 was added on a specific hypothesis. Dense embeddings are good at paraphrase
+and bad at exactness, and a 10-K question is often about a literal string — a
+ticker, `Item 1A`, "goodwill impairment", a line item appearing verbatim in one
+table and nowhere else. Cosine similarity has no notion of "this exact token must
+appear", so the expectation was a recall win.
+
+**The recall win showed up. The ranking cost showed up with it.** Against dense,
+hybrid gains +0.056 Recall@5 and loses 0.067 MRR@10, 0.040 nDCG@10 and 0.022
+Precision@5. It surfaces more relevant chunks somewhere in the top 5 while
+ordering them worse.
+
+The mechanism is reciprocal rank fusion doing exactly what it is designed to do.
+RRF is deliberately score-blind — it fuses on position, which is what lets it
+combine cosine similarity with BM25 despite the two living on unbounded and
+incomparable scales. The cost of that blindness is that a confident,
+well-calibrated dense ranking gets averaged against a noisier lexical one, and
+the top of the list is where that averaging hurts most.
+
+`hybrid+MMR` is the worst configuration on all four metrics, which is consistent
+rather than surprising: fusion already flattened the ordering, and MMR then
+suppresses near-duplicates out of a relevant set that is itself full of
+near-duplicates.
+
+**The default stays dense.** Not because hybrid was a bad idea, but because the
+measurement does not support switching: the confidence intervals overlap almost
+entirely at n=18, so none of these differences is statistically established. It
+stays available behind `retrieval.use_hybrid` and wired into `eval --compare`,
+because the case it was built for is real and a larger gold set — particularly
+one weighted toward exact-term questions — is the experiment that would settle
+it. Reporting it as a win on these numbers would be fitting noise.
 
 ### Refusal behaviour
 
